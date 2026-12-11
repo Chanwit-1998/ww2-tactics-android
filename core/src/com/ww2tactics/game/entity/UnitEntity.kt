@@ -18,18 +18,15 @@ class UnitEntity(
     var ammo: Int = type.maxAmmo
     var facingDeg: Float = if (faction == Faction.ALLIES) 45f else 225f
 
-    // Tactical States (Sudden Strike mechanics)
     var isSelected: Boolean = false
     var isProne: Boolean = false
-    var isTracked: Boolean = false // Immobilized tank tracks (must be repaired)
+    var isTracked: Boolean = false
     var holdFire: Boolean = false
 
-    // Transport & Building Garrison
     var boardedTransport: UnitEntity? = null
     var garrisonedBuilding: MapBuilding? = null
     val passengers = mutableListOf<UnitEntity>()
 
-    // Movement & Orders
     val path = ArrayDeque<GridPoint2>()
     var attackTarget: UnitEntity? = null
     var attackGroundTarget: Pair<Float, Float>? = null
@@ -39,6 +36,8 @@ class UnitEntity(
 
     var reloadTimer: Float = 0f
     var actionTimer: Float = 0f
+    var animTime: Float = 0f
+    var fireAnimTimer: Float = 0f
 
     val isAlive: Boolean get() = hp > 0f
     val isHiddenInside: Boolean get() = boardedTransport != null || garrisonedBuilding != null
@@ -86,7 +85,6 @@ class UnitEntity(
         if (!isAlive) return
         hp = (hp - amount).coerceAtLeast(0f)
         if (!isAlive) {
-            // Spill passengers if transport destroyed
             if (passengers.isNotEmpty()) {
                 val spilled = passengers.toList()
                 passengers.clear()

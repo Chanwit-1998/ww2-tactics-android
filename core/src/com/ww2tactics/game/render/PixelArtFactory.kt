@@ -24,6 +24,7 @@ class PixelArtFactory {
     val buildingIntactRegions = mutableMapOf<BuildingType, TextureRegion>()
     val buildingRuinedRegions = mutableMapOf<BuildingType, TextureRegion>()
     val unitRegions = mutableMapOf<Pair<Faction, UnitType>, TextureRegion>()
+    val sprites = SpriteAssetLoader()
 
     lateinit var whitePixel: TextureRegion
         private set
@@ -47,6 +48,7 @@ class PixelArtFactory {
         generateTiles()
         generateBuildings()
         generateUnits()
+        sprites.loadAll(managedTextures)
     }
 
     private fun registerNearest(pixmap: Pixmap): TextureRegion {

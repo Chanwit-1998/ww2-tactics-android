@@ -105,6 +105,8 @@ class BattleScreen(private val game: MainGame) : ScreenAdapter() {
             if (!u.isAlive) continue
             if (u.reloadTimer > 0f) u.reloadTimer = (u.reloadTimer - dt).coerceAtLeast(0f)
             if (u.actionTimer > 0f) u.actionTimer = (u.actionTimer - dt).coerceAtLeast(0f)
+            if (u.fireAnimTimer > 0f) u.fireAnimTimer = (u.fireAnimTimer - dt).coerceAtLeast(0f)
+            u.animTime += dt
 
             // Damaged vehicles emit smoke plumes
             if (u.type.isVehicle && !u.isHiddenInside && u.hp < u.type.maxHp * 0.55f && smokeTick > 0.35f) {
@@ -480,12 +482,16 @@ class BattleScreen(private val game: MainGame) : ScreenAdapter() {
                     batch.draw(art.selectionCircle, wp.x - 22f, wp.y - 11f, 44f, 22f)
                 }
 
-                // Unit Sprite (squashed slightly if infantry is Prone)
-                val reg = art.unitRegions[u.faction to u.type]
+                val animReg = art.sprites.getInfantryFrame(u)
+                val reg = animReg ?: art.unitRegions[u.faction to u.type]
                 if (reg != null) {
                     batch.setColor(Color.WHITE)
-                    val scaleY = if (!u.type.isVehicle && u.isProne) 0.65f else 1.0f
-                    batch.draw(reg, wp.x - 18f, wp.y - 8f, 36f, 36f * scaleY)
+                    if (animReg != null) {
+                        batch.draw(reg, wp.x - 24f, wp.y - 6f, 48f, 48f)
+                    } else {
+                        val scaleY = if (!u.type.isVehicle && u.isProne) 0.65f else 1.0f
+                        batch.draw(reg, wp.x - 18f, wp.y - 8f, 36f, 36f * scaleY)
+                    }
                 }
 
                 // Sudden Strike Style Health Bar (Green -> Yellow -> Red)
@@ -518,13 +524,17 @@ class BattleScreen(private val game: MainGame) : ScreenAdapter() {
         for (pt in combat.particlePool) {
             if (!pt.active) continue
             map.isoToWorld(pt.x, pt.y, wp)
-            val alpha = (1f - pt.life / pt.maxLife).coerceIn(0f, 1f)
-            if (pt.isFire) {
-                batch.setColor(1f, 0.45f, 0.1f, alpha)
+            val progress = (pt.life / pt.maxLife).coerceIn(0f, 1f)
+            val alpha = (1f - progress).coerceIn(0f, 1f)
+            val effReg = art.sprites.getEffectFrame(pt.kind, progress, pt.angleDeg, pt.isVehicleMuzzle)
+            if (effReg != null) {
+                batch.setColor(1f, 1f, 1f, if (pt.kind == com.ww2tactics.game.combat.EffectKind.SMOKE) alpha * 0.75f else alpha)
+                batch.draw(effReg, wp.x - pt.size * 0.5f, wp.y - pt.size * 0.25f, pt.size, pt.size)
             } else {
-                batch.setColor(0.35f, 0.35f, 0.35f, alpha * 0.65f)
+                if (pt.isFire) batch.setColor(1f, 0.45f, 0.1f, alpha)
+                else batch.setColor(0.35f, 0.35f, 0.35f, alpha * 0.65f)
+                batch.draw(art.whitePixel, wp.x - pt.size * 0.5f, wp.y + 10f, pt.size, pt.size)
             }
-            batch.draw(art.whitePixel, wp.x - pt.size * 0.5f, wp.y + 10f, pt.size, pt.size)
         }
 
         batch.setColor(Color.WHITE)
