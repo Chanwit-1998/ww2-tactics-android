@@ -1,0 +1,28 @@
+buildscript {
+    ext {
+        gdxVersion = '1.12.1'
+        kotlinVersion = '1.9.23'
+        agpVersion = '8.3.2'
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath "com.android.tools.build:gradle:$agpVersion"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
+    }
+}
+
+allprojects {
+    version = '1.0.0'
+    ext {
+        appName = "WW2 Tactical Command"
+        gdxVersion = '1.12.1'
+        kotlinVersion = '1.9.23'
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
